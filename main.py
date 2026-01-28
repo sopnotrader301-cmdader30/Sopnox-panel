@@ -80,6 +80,8 @@ reject_spam_running = False
 reject_spam_task = None
 evo_cycle_running = False
 evo_cycle_task = None
+allevo_running = False
+allevo_task = None
 evo_emotes = {
     "1": "909000063",   # AK
     "2": "909000068",   # SCAR
@@ -2505,7 +2507,46 @@ Modified by - Aashish_Apis
                                 error_msg = f"[B][C][FF0000]❌ ERROR! Failed to send title: {str(e)}\n"
                                 await safe_send_message(response.Data.chat_type, error_msg, uid, chat_id, key, iv)
 
-                        # Emote command - works in all chat types
+                        if inPuTMsG.strip().startswith('/allevo'):
+                            parts = inPuTMsG.strip().split()
+                            if len(parts) < 2:
+                                await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Usage: /allevo (uid)", uid, chat_id, key, iv)
+                            else:
+                                target_uid = parts[1]
+                                if target_uid.isdigit():
+                                    global allevo_running, allevo_task
+                                    if allevo_running:
+                                        await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ An allevo cycle is already running!", uid, chat_id, key, iv)
+                                    else:
+                                        allevo_running = True
+                                        await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Starting Evo Emote Cycle for {target_uid} (15 emotes, 8s delay)...", uid, chat_id, key, iv)
+                                        
+                                        async def run_allevo(t_uid, k, v, reg, c_type, s_uid, c_id):
+                                            global allevo_running
+                                            try:
+                                                evo_list = ["909000063", "909000068", "909000075", "909040010", "909000081", 
+                                                            "909039011", "909000085", "909000090", "909000098", "909035007",
+                                                            "909042008", "909041005", "909033001", "909038010", "909038012"]
+                                                
+                                                for i, emote_id in enumerate(evo_list):
+                                                    if not allevo_running: break
+                                                    packet = await Emote_k(int(t_uid), int(emote_id), k, v, reg)
+                                                    await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                                                    print(f"✅ Sent Evo Emote {i+1}/15 to {t_uid}")
+                                                    
+                                                    if i < len(evo_list) - 1:
+                                                        await asyncio.sleep(8)
+                                                        
+                                                await safe_send_message(c_type, f"[B][C][00FF00]✅ Completed Evo Emote Cycle for {t_uid}!", s_uid, c_id, k, v)
+                                            except Exception as e:
+                                                print(f"Error in allevo: {e}")
+                                            finally:
+                                                allevo_running = False
+
+                                        allevo_task = asyncio.create_task(run_allevo(target_uid, key, iv, region, response.Data.chat_type, uid, chat_id))
+                                else:
+                                    await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Invalid Player ID!", uid, chat_id, key, iv)
+
                         if inPuTMsG.strip().startswith('/e'):
                             print(f'Processing emote command in chat type: {response.Data.chat_type}')
                             
