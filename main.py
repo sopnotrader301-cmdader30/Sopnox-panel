@@ -723,10 +723,10 @@ async def evo_cycle_spam(uids, key, iv, region):
             except Exception as e:
                 print(f"Error sending evo emote {emote_number} to {uid}: {e}")
         
-        # Wait 7 seconds before moving to next emote
+        # Wait 10 seconds before moving to next emote
         if evo_cycle_running and int(emote_number) < 18:
-            print(f"Waiting 7 seconds before next emote...")
-            for i in range(7):
+            print(f"Waiting 10 seconds before next emote...")
+            for i in range(10):
                 if not evo_cycle_running:
                     break
                 await asyncio.sleep(1)
@@ -2744,9 +2744,9 @@ Modified by - Aashish_Apis
     
                             # SUCCESS MESSAGE
                             if len(uids) == 1:
-                                success_msg = f"[B][C][00FF00]✅ SUCCESS! Evolution emote cycle started!\n🎯 Target: Yourself\n🎭 Emotes: All 18 evolution emotes\n⏰ Delay: 7 seconds between emotes\n"
+                                success_msg = f"[B][C][00FF00]✅ SUCCESS! Evolution emote cycle started!\n🎯 Target: Yourself\n🎭 Emotes: All 18 evolution emotes\n⏰ Delay: 10 seconds between emotes\n"
                             else:
-                                success_msg = f"[B][C][00FF00]✅ SUCCESS! Evolution emote cycle started!\n🎯 Targets: Yourself + {len(uids)-1} other players\n🎭 Emotes: All 18 evolution emotes\n⏰ Delay: 7 seconds between emotes\n"
+                                success_msg = f"[B][C][00FF00]✅ SUCCESS! Evolution emote cycle started!\n🎯 Targets: Yourself + {len(uids)-1} other players\n🎭 Emotes: All 18 evolution emotes\n⏰ Delay: 10 seconds between emotes\n"
     
                             await safe_send_message(response.Data.chat_type, success_msg, uid, chat_id, key, iv)
                             print(f"Started evolution emote cycle for UIDs: {uids}")
