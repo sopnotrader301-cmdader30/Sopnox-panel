@@ -1,7 +1,7 @@
-# FREE VIP GUILD BOT & FRIENDS BOT FILE BY AASHISH YT 
+# FREE VIP GUILD BOT & FRIENDS BOT FILE BY Tanvir Ahmed SHOPNO 
 # YT NAME : @Aashish-yt69
 # TG NAME : @czycheats65
-# developer : AASHISH YT
+# developer : Tanvir Ahmed SHOPNO
 
 # ======================== IMPORTS =======================
 import os
@@ -3020,7 +3020,7 @@ Modified by - Aashish_Apis
                             
                                                         # Footer
                             footer = """[C][B][1E90FF]╭━━━━━━━━━╮
-[1E90FF]┃ [FFFFFF]CREDITS: AASHISH YT[1E90FF]
+[1E90FF]┃ [FFFFFF]CREDITS: Tanvir Ahmed SHOPNO[1E90FF]
 [1E90FF]┃ [FFFFFF]BOT STATUS: ONLINE[1E90FF]
 [1E90FF]┃ [FFFFFF]VERSION: ENHANCED V2[1E90FF]
 [1E90FF]╰━━━━━━━━━╯"""
@@ -3089,7 +3089,7 @@ async def MaiiiinE():
     task2 = asyncio.create_task(TcPOnLine(OnLineiP , OnLineporT , key , iv , AutHToKen))  
 
     os.system('clear')
-    print("Initializing AASHISH YT Bot...")
+    print("Initializing Tanvir Ahmed SHOPNO Bot...")
     print("┌────────────────────────────────────┐")
     print("│ █████████████░░░░░░░░░░░░░░░░░░ │")
     print("└────────────────────────────────────┘")
@@ -3102,7 +3102,7 @@ async def MaiiiinE():
     time.sleep(0.5)
     os.system('clear')
 
-    print("🤖 AASHISH YT BOT - ONLINE")
+    print("🤖 Tanvir Ahmed SHOPNO BOT - ONLINE")
     print("┌────────────────────────────────────┐")
     print("│ ██████████████████████████████████ │")
     print("└────────────────────────────────────┘")
@@ -3120,7 +3120,7 @@ async def MaiiiinE():
     os.system('clear')
     print(render('AASHISG_Apis', colors=['white', 'green'], align='center'))
     print('')
-    print("🤖 AASHISH YT BOT - ONLINE")
+    print("🤖 Tanvir Ahmed SHOPNO BOT - ONLINE")
     print(f"🔹 UID: {TarGeT}")
     print(f"🔹 Name: {acc_name}")
     print(f"🔹 Status: 🟢 READY")
@@ -3130,7 +3130,7 @@ async def MaiiiinE():
 def handle_keyboard_interrupt(signum, frame):
     """Clean handling for Ctrl+C"""
     print("\n\n🛑 Bot shutdown requested...")
-    print("👋 Thanks for using AASHISH YT Bot!")
+    print("👋 Thanks for using Tanvir Ahmed SHOPNO Bot!")
     sys.exit(0)
 
 # Register the signal handler
@@ -3142,7 +3142,7 @@ async def StarTinG():
             await asyncio.wait_for(MaiiiinE() , timeout = 7 * 60 * 60)
         except KeyboardInterrupt:
             print("\n\n🛑 Bot shutdown by user")
-            print("👋 Thanks for using AASHISH YT Bot!")
+            print("👋 Thanks for using Tanvir Ahmed SHOPNO Bot!")
             break
         except asyncio.TimeoutError: print("Token ExpiRed ! , ResTartinG")
         except Exception as e:
