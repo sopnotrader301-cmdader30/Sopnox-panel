@@ -345,8 +345,9 @@ async def br_match_loop(target_uid, key, iv, region):
             print(f"✅ Match #{br_match_count} comprehensive start packets sent.")
             
             # Simulate match time or wait for status change
-            # For now, we wait a bit and check if we need to start again
-            await asyncio.sleep(30) 
+            # Default wait time between matches is 30 seconds
+            # You can change this to 300 (5 minutes) or more if needed
+            await asyncio.sleep(35) 
             
             if br_match_count >= 10:
                 print("🎯 10 matches completed. Stopping auto BR.")
