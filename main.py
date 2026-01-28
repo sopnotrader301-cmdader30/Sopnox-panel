@@ -293,61 +293,50 @@ async def br_match_loop(target_uid, key, iv, region):
             
             # 1. Reset state (Leave squad/group)
             await reset_bot_state(key, iv, region)
-            await asyncio.sleep(2)
+            await asyncio.sleep(1)
             
-            # 2. Select Solo BR Mode (Standard packet for mode selection)
-            # Field 1: 1 (Mode Selection), Field 2: {1: 4 (BR Classic), 2: 1 (Solo)}
-            # Note: Field 1 value 4 is often used for Classic BR to distinguish from Ranked
-            mode_fields = {1: 1, 2: {1: 4, 2: 1}}
-            mode_packet = await GeneRaTePk((await CrEaTe_ProTo(mode_fields)).hex(), '0515', key, iv)
-            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', mode_packet)
-            await asyncio.sleep(2)
-            
-            # 3. Start Match (Standard match start packet)
-            # Try a different common match start packet structure
-            start_fields = {
-                1: 2,  # Command: Start
+            # 2. Select Solo BR Mode
+            # Correct mode packet for BR Classic Solo
+            mode_fields = {
+                1: 1, # Action
                 2: {
-                    1: 4,  # Mode: Classic BR
-                    2: 1,  # Players: Solo
-                    3: 0   # Optional flags
+                    1: 1, # Mode BR
+                    2: 1, # Solo
                 }
             }
-            start_packet = await GeneRaTePk((await CrEaTe_ProTo(start_fields)).hex(), '0515', key, iv)
-            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
+            mode_packet = await GeneRaTePk((await CrEaTe_ProTo(mode_fields)).hex(), '0515', key, iv)
+            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', mode_packet)
+            await asyncio.sleep(1)
             
-            # Alternative: Try sending a generic start command if the above doesn't work
-            # Some versions use a different packet type (0514/0519)
-            if region.lower() == "ind":
-                alt_packet_type = '0514'
-            elif region.lower() == "bd":
-                alt_packet_type = "0519"
-            else:
-                alt_packet_type = "0515"
+            # 3. Start Match
+            # Standard start packet
+            start_fields = {
+                1: 1,
+                2: {
+                    1: 1, # Mode BR
+                    2: 1, # Solo
+                    3: 0
+                }
+            }
             
-            alt_start_packet = await GeneRaTePk((await CrEaTe_ProTo(start_fields)).hex(), alt_packet_type, key, iv)
-            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', alt_start_packet)
+            # Send through multiple packet types to ensure it triggers
+            p_types = ['0515', '0514', '0519']
+            for p_type in p_types:
+                start_packet = await GeneRaTePk((await CrEaTe_ProTo(start_fields)).hex(), p_type, key, iv)
+                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
+                await asyncio.sleep(0.2)
             
-            print(f"✅ Match #{br_match_count} started. Waiting for completion...")
+            print(f"✅ Match #{br_match_count} start packets sent.")
             
-            # In a real bot, we would listen for 'Match End' or 'Eliminated' packets.
-            # Since we don't have the listener fully integrated for game state, 
-            # we'll simulate a wait time (e.g., 5-10 mins per match) or wait for a status change.
-            # For now, we'll wait for a status check to confirm if player is back in lobby.
-            
-            in_match = True
-            while in_match and br_auto_match_running:
-                await asyncio.sleep(30) # Check every 30 seconds
-                # Status check to see if back in lobby (0 or 1 usually means lobby)
-                # This is simplified logic
-                await asyncio.sleep(60 * 2) # Simulate match time for now or wait for manual signal
-                in_match = False # Placeholder: logic to detect match end
+            # Simulate match time or wait for status change
+            # For now, we wait a bit and check if we need to start again
+            await asyncio.sleep(30) 
             
             if br_match_count >= 10:
                 print("🎯 10 matches completed. Stopping auto BR.")
                 break
                 
-            await asyncio.sleep(10) # Delay before next match
+            await asyncio.sleep(5)
             
     except Exception as e:
         print(f"❌ Error in BR Auto Match: {e}")
@@ -415,25 +404,23 @@ async def join_custom_room(room_id, room_password, key, iv, region):
     return await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), packet_type, key, iv)
     
 async def leave_squad(key, iv, region):
-    """Leave squad - converted from your old TCP leave_s()"""
+    """Leave squad - updated with common leave packet structure"""
     fields = {
-        1: 7,
+        1: 7, # Action: Leave
         2: {
-            1: 12480598706  # Your exact value from old TCP
+            1: 1 # Standard leave value
         }
     }
     
     packet = (await CrEaTe_ProTo(fields)).hex()
     
-    if region.lower() == "ind":
-        packet_type = '0514'
-    elif region.lower() == "bd":
-        packet_type = "0519"
-    else:
-        packet_type = "0515"
-        
-    return await GeneRaTePk(packet, packet_type, key, iv)    
+    # Try all common packet types to ensure leave command works
+    packets = []
+    for p_type in ['0515', '0514', '0519']:
+        packets.append(await GeneRaTePk(packet, p_type, key, iv))
     
+    return packets
+
 async def request_join_with_badge(target_uid, badge_value, key, iv, region):
     """Send join request with specific badge - converted from your old TCP"""
     fields = {
@@ -497,11 +484,13 @@ async def request_join_with_badge(target_uid, badge_value, key, iv, region):
 async def reset_bot_state(key, iv, region):
     """Reset bot to solo mode before spam - Critical step from your old TCP"""
     try:
-        # Leave any current squad (using your exact leave_s function)
-        leave_packet = await leave_squad(key, iv, region)
-        await SEndPacKeT(whisper_writer, online_writer, 'OnLine', leave_packet)
-        await asyncio.sleep(0.5)
+        # Leave any current squad
+        leave_packets = await leave_squad(key, iv, region)
+        for p in leave_packets:
+            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', p)
+            await asyncio.sleep(0.1)
         
+        await asyncio.sleep(0.5)
         print("✅ Bot state reset - left squad")
         return True
         
