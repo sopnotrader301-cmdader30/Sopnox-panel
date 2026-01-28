@@ -129,6 +129,14 @@ EMOTE_MAP = {
     21: 909034001
 }
 
+REAR_EMOTES = [
+    909000027,
+    909000020,
+    909000015,
+    909000011,
+    909000012
+]
+
 # Badge values for s1 to s8 commands - using your exact values
 BADGE_VALUES = {
     "s1": 1048576,    # Your first badge
@@ -2507,6 +2515,45 @@ Modified by - Aashish_Apis
                                 error_msg = f"[B][C][FF0000]❌ ERROR! Failed to send title: {str(e)}\n"
                                 await safe_send_message(response.Data.chat_type, error_msg, uid, chat_id, key, iv)
 
+                        # REAR COMMAND
+                                        if inPuTMsG.strip().startswith('/rear'):
+                                            parts = inPuTMsG.strip().split()
+                                            if len(parts) < 2:
+                                                await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Usage: /rear (uid)", uid, chat_id, key, iv)
+                                            else:
+                                                target_uid = parts[1]
+                                                if target_uid.isdigit():
+                                                    await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Starting Rear Emote Cycle for {target_uid} (5 emotes, 9s delay)...", uid, chat_id, key, iv)
+                                                    
+                                                    async def run_rear(t_uid, k, v, reg):
+                                                        try:
+                                                            for i, emote_id in enumerate(REAR_EMOTES):
+                                                                packet = await Emote_k(int(t_uid), int(emote_id), k, v, reg)
+                                                                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                                                                print(f"✅ Sent Rear Emote {i+1}/5 to {t_uid}")
+                                                                if i < len(REAR_EMOTES) - 1:
+                                                                    await asyncio.sleep(9)
+                                                        except Exception as e:
+                                                            print(f"Error in rear: {e}")
+
+                                                    asyncio.create_task(run_rear(target_uid, key, iv, region))
+                                                else:
+                                                    await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Invalid Player ID!", uid, chat_id, key, iv)
+
+                                        # L COMMAND
+                                        if inPuTMsG.strip() == '/l':
+                                            l_emote_id = 909000045
+                                            packet = await Emote_k(int(uid), l_emote_id, key, iv, region)
+                                            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                                            await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ L Emote Sent!", uid, chat_id, key, iv)
+
+                                        # P COMMAND (Simple P)
+                                        if inPuTMsG.strip() == '/p':
+                                            p_emote_id = 909000010
+                                            packet = await Emote_k(int(uid), p_emote_id, key, iv, region)
+                                            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                                            await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ P Emote Sent!", uid, chat_id, key, iv)
+
                         if inPuTMsG.strip().startswith('/allevo'):
                             parts = inPuTMsG.strip().split()
                             if len(parts) < 2:
@@ -2524,20 +2571,19 @@ Modified by - Aashish_Apis
                                         async def run_allevo(t_uid, k, v, reg, c_type, s_uid, c_id):
                                             global allevo_running
                                             try:
-                                                evo_list = ["909000063", "909000068", "909000075", "909040010", "909000081", 
-                                                            "909039011", "909000085", "909000090", "909000098", "909035007",
-                                                            "909042008", "909041005", "909033001", "909038010", "909038012"]
+                                                # Use all 21 emotes from EMOTE_MAP
+                                                evo_list = [str(EMOTE_MAP[i]) for i in range(1, 22)]
                                                 
                                                 for i, emote_id in enumerate(evo_list):
                                                     if not allevo_running: break
                                                     packet = await Emote_k(int(t_uid), int(emote_id), k, v, reg)
                                                     await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
-                                                    print(f"✅ Sent Evo Emote {i+1}/15 to {t_uid}")
+                                                    print(f"✅ Sent Evo Emote {i+1}/{len(evo_list)} to {t_uid}")
                                                     
                                                     if i < len(evo_list) - 1:
                                                         await asyncio.sleep(8)
                                                         
-                                                await safe_send_message(c_type, f"[B][C][00FF00]✅ Completed Evo Emote Cycle for {t_uid}!", s_uid, c_id, k, v)
+                                                await safe_send_message(c_type, f"[B][C][00FF00]✅ Completed All Evo Emote Cycle for {t_uid}!", s_uid, c_id, k, v)
                                             except Exception as e:
                                                 print(f"Error in allevo: {e}")
                                             finally:
