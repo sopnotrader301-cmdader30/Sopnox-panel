@@ -2692,10 +2692,11 @@ Modified by - Aashish_Apis
                                 await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
                                 await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ P Emote Sent to Yourself!", uid, chat_id, key, iv)
 
-                        if inPuTMsG.strip().startswith('/1st') or inPuTMsG.strip() == '@st1':
+                        inPuTMsG_clean = inPuTMsG.strip()
+                        if inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean == '@st1':
                             global br_auto_match_running, br_auto_match_task, br_match_count
-                            if inPuTMsG.strip().startswith('/1st'):
-                                parts = inPuTMsG.strip().split()
+                            if inPuTMsG_clean.startswith('/1st'):
+                                parts = inPuTMsG_clean.split()
                                 target_uid = parts[1] if len(parts) > 1 else str(response.Data.uid)
                                 if br_auto_match_running:
                                     await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ BR Auto Match is already running!", uid, chat_id, key, iv)
@@ -2704,7 +2705,7 @@ Modified by - Aashish_Apis
                                     br_match_count = 0
                                     br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, region))
                                     await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Solo BR Auto Match started for {target_uid}!\n🎯 Goal: 10 matches\n🔄 Status: Running...", uid, chat_id, key, iv)
-                            elif inPuTMsG.strip() == '@st1':
+                            elif inPuTMsG_clean == '@st1':
                                 if br_auto_match_running:
                                     br_auto_match_running = False
                                     if br_auto_match_task:
