@@ -283,76 +283,31 @@ br_match_count = 0
 br_auto_match_task = None
 
 async def br_match_loop(target_uid, key, iv, region):
-    """Loop for automated Solo BR matches"""
+    """Simple Start Match - No team leave, just start the selected mode"""
     global br_auto_match_running, br_match_count
     
     try:
-        while br_auto_match_running and br_match_count < 10:
-            br_match_count += 1
-            print(f"🚀 Starting Solo BR Match #{br_match_count} for {target_uid}")
+        if br_auto_match_running:
+            print(f"🚀 Sending Start Packets for {target_uid}")
             
-            # 1. Reset state (Leave squad/group)
-            await reset_bot_state(key, iv, region)
-            await asyncio.sleep(1)
+            # Start Packets
+            start_fields_1 = {1: 2, 2: {1: 1, 2: 1, 3: 0}}
+            start_fields_2 = {1: 1, 2: {1: 1, 2: 1}}
+            start_fields_3 = {1: 1, 2: {1: 4, 2: 1}}
             
-            # 2. Select Solo BR Mode
-            # Correct mode packet for BR Classic Solo
-            mode_fields = {
-                1: 1, # Action
-                2: {
-                    1: 1, # Mode BR
-                    2: 1, # Solo
-                }
-            }
-            mode_packet = await GeneRaTePk((await CrEaTe_ProTo(mode_fields)).hex(), '0515', key, iv)
-            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', mode_packet)
-            await asyncio.sleep(1)
-            
-            # 3. Start Match
-            # Standard start packet with varied structures
-            start_fields_1 = {
-                1: 2, # Command: Start
-                2: {
-                    1: 1, # Mode BR
-                    2: 1, # Solo
-                    3: 0
-                }
-            }
-            start_fields_2 = {
-                1: 1, # Action
-                2: {
-                    1: 1, # Mode BR
-                    2: 1, # Solo
-                }
-            }
-            start_fields_3 = {
-                1: 1,
-                2: {
-                    1: 4, # Classic BR
-                    2: 1, # Solo
-                }
-            }
-            
-            # Send through multiple packet types to ensure it triggers
             p_types = ['0515', '0514', '0519', '0516', '0518']
             for p_type in p_types:
-                # Try all three field structures
                 for fields in [start_fields_1, start_fields_2, start_fields_3]:
                     start_packet = await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), p_type, key, iv)
                     await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
-                    # No sleep here for instant start
             
-            print(f"✅ Match #{br_match_count} comprehensive start packets sent.")
-            
-            # Match started, stopping the loop to let user control next steps
+            print(f"✅ Match comprehensive start packets sent.")
             br_auto_match_running = False
-            break 
             
     except Exception as e:
-        print(f"❌ Error in BR Auto Match: {e}")
+        print(f"❌ Error in Match Start: {e}")
     finally:
         br_auto_match_running = False
-        print(f"🏁 BR Auto Match finished. Total matches: {br_match_count}")
 
 async def SEnd_InV_with_Cosmetics(Nu, Uid, K, V, region):
     """Simple version - just add field 5 with basic cosmetics"""
