@@ -309,24 +309,40 @@ async def br_match_loop(target_uid, key, iv, region):
             await asyncio.sleep(1)
             
             # 3. Start Match
-            # Standard start packet
-            start_fields = {
-                1: 1,
+            # Standard start packet with varied structures
+            start_fields_1 = {
+                1: 2, # Command: Start
                 2: {
                     1: 1, # Mode BR
                     2: 1, # Solo
                     3: 0
                 }
             }
+            start_fields_2 = {
+                1: 1, # Action
+                2: {
+                    1: 1, # Mode BR
+                    2: 1, # Solo
+                }
+            }
+            start_fields_3 = {
+                1: 1,
+                2: {
+                    1: 4, # Classic BR
+                    2: 1, # Solo
+                }
+            }
             
             # Send through multiple packet types to ensure it triggers
-            p_types = ['0515', '0514', '0519']
+            p_types = ['0515', '0514', '0519', '0516', '0518']
             for p_type in p_types:
-                start_packet = await GeneRaTePk((await CrEaTe_ProTo(start_fields)).hex(), p_type, key, iv)
-                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
-                await asyncio.sleep(0.2)
+                # Try all three field structures
+                for fields in [start_fields_1, start_fields_2, start_fields_3]:
+                    start_packet = await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), p_type, key, iv)
+                    await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
+                    await asyncio.sleep(0.1)
             
-            print(f"✅ Match #{br_match_count} start packets sent.")
+            print(f"✅ Match #{br_match_count} comprehensive start packets sent.")
             
             # Simulate match time or wait for status change
             # For now, we wait a bit and check if we need to start again
