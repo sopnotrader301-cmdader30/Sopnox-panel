@@ -2541,18 +2541,62 @@ Modified by - Aashish_Apis
                                     await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Invalid Player ID!", uid, chat_id, key, iv)
 
                         # L COMMAND
-                        if inPuTMsG.strip() == '/l':
+                        if inPuTMsG.strip().startswith('/l'):
+                            parts = inPuTMsG.strip().split()
+                            target_l = parts[1] if len(parts) > 1 else uid
                             l_emote_id = 909000045
-                            packet = await Emote_k(int(uid), l_emote_id, key, iv, region)
+                            packet = await Emote_k(int(target_l), l_emote_id, key, iv, region)
                             await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
-                            await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ L Emote Sent!", uid, chat_id, key, iv)
+                            await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ L Emote Sent to {target_l}!", uid, chat_id, key, iv)
 
-                        # P COMMAND (Simple P)
-                        if inPuTMsG.strip() == '/p':
-                            p_emote_id = 909000010
-                            packet = await Emote_k(int(uid), p_emote_id, key, iv, region)
-                            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
-                            await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ P Emote Sent!", uid, chat_id, key, iv)
+                        # P COMMAND
+                        if inPuTMsG.strip().startswith('/p'):
+                            parts = inPuTMsG.strip().split()
+                            if len(parts) > 1 and parts[1].isdigit() and len(parts[1]) > 5:
+                                # This is /p (uid) format
+                                target_p = parts[1]
+                                p_emote_id = 909000010
+                                packet = await Emote_k(int(target_p), p_emote_id, key, iv, region)
+                                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                                await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ P Emote Sent to {target_p}!", uid, chat_id, key, iv)
+                            elif len(parts) >= 4:
+                                # This is the original spam /p (uid) (emote_id) (times)
+                                try:
+                                    target_uid = parts[1]
+                                    emote_id = parts[2]
+                                    times = int(parts[3])
+                                    
+                                    if times <= 0:
+                                        error_msg = f"[B][C][FF0000]❌ ERROR! Times must be greater than 0!\n"
+                                        await safe_send_message(response.Data.chat_type, error_msg, uid, chat_id, key, iv)
+                                    elif times > 100:
+                                        error_msg = f"[B][C][FF0000]❌ ERROR! Maximum 100 times allowed for safety!\n"
+                                        await safe_send_message(response.Data.chat_type, error_msg, uid, chat_id, key, iv)
+                                    else:
+                                        # Stop any existing custom spam
+                                        global custom_spam_task, custom_spam_running
+                                        if custom_spam_task and not custom_spam_task.done():
+                                            custom_spam_running = False
+                                            custom_spam_task.cancel()
+                                            await asyncio.sleep(0.5)
+                                        
+                                        # Start new custom spam
+                                        custom_spam_running = True
+                                        custom_spam_task = asyncio.create_task(custom_emote_spam(target_uid, emote_id, times, key, iv, region))
+                                        
+                                        # SUCCESS MESSAGE
+                                        success_msg = f"[B][C][00FF00]✅ SUCCESS! Custom emote spam started!\nTarget: {target_uid}\nEmote: {emote_id}\nTimes: {times}\n"
+                                        await safe_send_message(response.Data.chat_type, success_msg, uid, chat_id, key, iv)
+                                        
+                                except ValueError:
+                                    error_msg = f"[B][C][FF0000]❌ ERROR! Invalid number format! Usage: /p (uid) (emote_id) (times)\n"
+                                    await safe_send_message(response.Data.chat_type, error_msg, uid, chat_id, key, iv)
+                            else:
+                                # Simple /p for self
+                                p_emote_id = 909000010
+                                packet = await Emote_k(int(uid), p_emote_id, key, iv, region)
+                                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                                await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ P Emote Sent to Yourself!", uid, chat_id, key, iv)
 
                         if inPuTMsG.strip().startswith('/allevo'):
                             parts = inPuTMsG.strip().split()
@@ -2566,24 +2610,26 @@ Modified by - Aashish_Apis
                                         await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ An allevo cycle is already running!", uid, chat_id, key, iv)
                                     else:
                                         allevo_running = True
-                                        await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Starting Evo Emote Cycle for {target_uid} (21 emotes, 8s delay)...", uid, chat_id, key, iv)
+                                        await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Starting Evo Emote Cycle for {target_uid} (15 emotes, 8s delay)...", uid, chat_id, key, iv)
                                         
                                         async def run_allevo(t_uid, k, v, reg, c_type, s_uid, c_id):
                                             global allevo_running
                                             try:
-                                                # Use all 21 emotes from EMOTE_MAP
-                                                evo_list = [str(EMOTE_MAP[i]) for i in range(1, 22)]
+                                                # Restore original 15 emotes
+                                                evo_list = ["909000063", "909000068", "909000075", "909040010", "909000081", 
+                                                            "909039011", "909000085", "909000090", "909000098", "909035007",
+                                                            "909042008", "909041005", "909033001", "909038010", "909038012"]
                                                 
                                                 for i, emote_id in enumerate(evo_list):
                                                     if not allevo_running: break
                                                     packet = await Emote_k(int(t_uid), int(emote_id), k, v, reg)
                                                     await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
-                                                    print(f"✅ Sent Evo Emote {i+1}/{len(evo_list)} to {t_uid}")
+                                                    print(f"✅ Sent Evo Emote {i+1}/15 to {t_uid}")
                                                     
                                                     if i < len(evo_list) - 1:
                                                         await asyncio.sleep(8)
                                                         
-                                                await safe_send_message(c_type, f"[B][C][00FF00]✅ Completed All Evo Emote Cycle for {t_uid}!", s_uid, c_id, k, v)
+                                                await safe_send_message(c_type, f"[B][C][00FF00]✅ Completed Evo Emote Cycle for {t_uid}!", s_uid, c_id, k, v)
                                             except Exception as e:
                                                 print(f"Error in allevo: {e}")
                                             finally:
