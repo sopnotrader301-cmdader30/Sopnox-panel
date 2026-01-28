@@ -2701,8 +2701,11 @@ Modified by - Aashish_Apis
                             if inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean.startswith('!1st') or inPuTMsG_clean == '@st1':
                                 global br_auto_match_running, br_auto_match_task, br_match_count
                                 
-                                # Fix the undefined region error for commands
-                                current_region = region if 'region' in locals() or 'region' in globals() else "ind"
+                                # CRITICAL FIX: Ensure region is always defined from global context or default
+                                try:
+                                    current_region = region
+                                except NameError:
+                                    current_region = "ind" # Default fallback
                                 
                                 is_start = inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean.startswith('!1st')
                                 
@@ -2713,19 +2716,20 @@ Modified by - Aashish_Apis
                                     if len(parts) > 1 and parts[1].isdigit():
                                         target_uid = parts[1]
                                             
-                                    # Send confirmation first
-                                    await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]🚀 Match starting for {target_uid}...", uid, chat_id, key, iv)
+                                    # Send confirmation FIRST and FAST
+                                    await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]🚀 STARTING MATCH NOW!", uid, chat_id, key, iv)
                                     
-                                    # Reset state
+                                    # Immediate state update
                                     br_auto_match_running = True
                                     br_match_count = 1
                                     
-                                    # Start the loop task
+                                    # Force stop old task if exists
                                     if br_auto_match_task and not br_auto_match_task.done():
                                         br_auto_match_task.cancel()
                                     
+                                    # Start match loop
                                     br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, current_region))
-                                    print(f"🚀 [AUTO-MATCH] Started for {target_uid}")
+                                    print(f"🚀 [MATCH-START] Initiated for {target_uid} in region {current_region}")
                                     continue
                                     
                                 elif inPuTMsG_clean == '@st1':
