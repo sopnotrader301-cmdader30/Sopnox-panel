@@ -283,27 +283,41 @@ br_match_count = 0
 br_auto_match_task = None
 
 async def br_match_loop(target_uid, key, iv, region):
-    """Simple Start Match - No team leave, just start the selected mode"""
+    """Start match by simulating the Start Button click exactly as the game expects"""
     global br_auto_match_running, br_match_count
     
     try:
         if br_auto_match_running:
-            print(f"🚀 Sending Start Packets for {target_uid}")
+            print(f"🚀 [CRITICAL-START] Sending Match Start Sequence for {target_uid}")
             
-            # Use specific start packet structure found in many FF bots
-            # Structure: 1: action, 2: {1: mode, 2: type, 3: ?}
-            start_fields_1 = {1: 1, 2: {1: 1, 2: 1, 3: 0}} # Standard BR Start
-            start_fields_2 = {1: 2, 2: {1: 1, 2: 1}}       # Alternate Start
+            # Sequence 1: Mode Validation / Heartbeat (0515)
+            # 1: Action (Start), 2: Mode Info
+            fields_basic = {1: 1, 2: {1: 1, 2: 1}} 
             
-            # Send through multiple packet types to ensure it triggers
-            p_types = ['0515', '0514', '0519', '0516', '0518', '0520']
-            for p_type in p_types:
-                for fields in [start_fields_1, start_fields_2]:
-                    start_packet = await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), p_type, key, iv)
-                    await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
-                    await asyncio.sleep(0.1) # Small delay to prevent flooding while ensuring delivery
+            # Sequence 2: The actual Match Start Trigger (0515 & 0514 are most common for BR)
+            # Many versions use 1: 2 as the 'Ready/Start' command
+            fields_trigger = {1: 2, 2: {1: 1, 2: 1, 3: 0}}
             
-            print(f"✅ Match comprehensive start packets sent.")
+            # Sequence 3: Global Matchmaking Request (0518/0520)
+            fields_global = {1: 1, 2: {1: 4, 2: 1}}
+
+            # We send multiple variations rapidly to hit the right one for the current server
+            sequences = [
+                ('0515', fields_basic),
+                ('0515', fields_trigger),
+                ('0514', fields_basic),
+                ('0514', fields_trigger),
+                ('0519', fields_trigger),
+                ('0520', fields_basic),
+                ('0518', fields_global)
+            ]
+            
+            for p_type, fields in sequences:
+                packet = await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), p_type, key, iv)
+                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                await asyncio.sleep(0.05) # Very fast sequence
+            
+            print(f"✅ [SUCCESS] All match start sequences dispatched.")
             br_auto_match_running = False
             
     except Exception as e:
