@@ -2709,14 +2709,19 @@ Modified by - Aashish_Apis
                                     if len(parts) > 1 and parts[1].isdigit():
                                         target_uid = parts[1]
                                             
-                                    if br_auto_match_running:
-                                        await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ BR Auto Match is already running!", uid, chat_id, key, iv)
-                                    else:
-                                        br_auto_match_running = True
-                                        br_match_count = 0
-                                        br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, region))
-                                        await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Solo BR Auto Match started for {target_uid}!\n🎯 Goal: 10 matches\n🔄 Status: Running...", uid, chat_id, key, iv)
-                                        print(f"🚀 [AUTO-MATCH] Started for {target_uid}")
+                                    # Reset always to be sure
+                                    br_auto_match_running = True
+                                    br_match_count = 0
+                                    
+                                    # Send confirmation first
+                                    await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]🚀 Match starting for {target_uid}...", uid, chat_id, key, iv)
+                                    
+                                    # Start the loop task
+                                    if br_auto_match_task and not br_auto_match_task.done():
+                                        br_auto_match_task.cancel()
+                                    
+                                    br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, region))
+                                    print(f"🚀 [AUTO-MATCH] Started for {target_uid}")
                                     continue
                                     
                                 elif inPuTMsG_clean == '@st1':
