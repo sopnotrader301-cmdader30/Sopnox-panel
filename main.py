@@ -703,43 +703,36 @@ async def Room_Spam(Uid, Rm, Nm, K, V):
     return await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), '0e15', K, V)
     
 async def evo_cycle_spam(uids, key, iv, region):
-    """Cycle through all evolution emotes one by one with 5-second delay"""
+    """Cycle through all evolution emotes one by one with 7-second delay, then stop"""
     global evo_cycle_running
     
-    cycle_count = 0
-    while evo_cycle_running:
-        cycle_count += 1
-        print(f"Starting evolution emote cycle #{cycle_count}")
-        
-        for emote_number, emote_id in evo_emotes.items():
-            if not evo_cycle_running:
-                break
-                
-            print(f"Sending evolution emote {emote_number} (ID: {emote_id})")
-            
-            for uid in uids:
-                try:
-                    uid_int = int(uid)
-                    H = await Emote_k(uid_int, int(emote_id), key, iv, region)
-                    await SEndPacKeT(whisper_writer, online_writer, 'OnLine', H)
-                    print(f"Sent emote {emote_number} to UID: {uid}")
-                except Exception as e:
-                    print(f"Error sending evo emote {emote_number} to {uid}: {e}")
-            
-            # Wait 5 seconds before moving to next emote (as requested)
-            if evo_cycle_running:
-                print(f"Waiting 5 seconds before next emote...")
-                for i in range(5):
-                    if not evo_cycle_running:
-                        break
-                    await asyncio.sleep(1)
-        
-        # Small delay before restarting the cycle
-        if evo_cycle_running:
-            print("Completed one full cycle of all evolution emotes. Restarting...")
-            await asyncio.sleep(2)
+    print(f"Starting evolution emote cycle (one-time)")
     
-    print("Evolution emote cycle stopped")
+    for emote_number, emote_id in evo_emotes.items():
+        if not evo_cycle_running:
+            break
+            
+        print(f"Sending evolution emote {emote_number} (ID: {emote_id})")
+        
+        for uid in uids:
+            try:
+                uid_int = int(uid)
+                H = await Emote_k(uid_int, int(emote_id), key, iv, region)
+                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', H)
+                print(f"Sent emote {emote_number} to UID: {uid}")
+            except Exception as e:
+                print(f"Error sending evo emote {emote_number} to {uid}: {e}")
+        
+        # Wait 7 seconds before moving to next emote
+        if evo_cycle_running and int(emote_number) < 18:
+            print(f"Waiting 7 seconds before next emote...")
+            for i in range(7):
+                if not evo_cycle_running:
+                    break
+                await asyncio.sleep(1)
+    
+    evo_cycle_running = False
+    print("Evolution emote cycle completed and stopped")
     
 async def reject_spam_loop(target_uid, key, iv):
     """Send reject spam packets to target in background"""
@@ -2751,9 +2744,9 @@ Modified by - Aashish_Apis
     
                             # SUCCESS MESSAGE
                             if len(uids) == 1:
-                                success_msg = f"[B][C][00FF00]✅ SUCCESS! Evolution emote cycle started!\n🎯 Target: Yourself\n🎭 Emotes: All 18 evolution emotes\n⏰ Delay: 5 seconds between emotes\n🔄 Cycle: Continuous loop until @sevos\n"
+                                success_msg = f"[B][C][00FF00]✅ SUCCESS! Evolution emote cycle started!\n🎯 Target: Yourself\n🎭 Emotes: All 18 evolution emotes\n⏰ Delay: 7 seconds between emotes\n"
                             else:
-                                success_msg = f"[B][C][00FF00]✅ SUCCESS! Evolution emote cycle started!\n🎯 Targets: Yourself + {len(uids)-1} other players\n🎭 Emotes: All 18 evolution emotes\n⏰ Delay: 5 seconds between emotes\n🔄 Cycle: Continuous loop until @sevos\n"
+                                success_msg = f"[B][C][00FF00]✅ SUCCESS! Evolution emote cycle started!\n🎯 Targets: Yourself + {len(uids)-1} other players\n🎭 Emotes: All 18 evolution emotes\n⏰ Delay: 7 seconds between emotes\n"
     
                             await safe_send_message(response.Data.chat_type, success_msg, uid, chat_id, key, iv)
                             print(f"Started evolution emote cycle for UIDs: {uids}")
