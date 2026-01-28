@@ -2938,7 +2938,7 @@ Modified by - Aashish_Apis
                             print(f"Help command detected from UID: {uid} in chat type: {response.Data.chat_type}")
     
                             # Header
-                            header = """[B][C][FFFF00]✨ AASHISH PRIVATE BOT ✨
+                            header = """[B][C][FFFF00]✨ SHOPNO Private ✨
                         [FFFFFF]WELCOME! SEE COMMANDS BELOW 👇"""
     
                             await safe_send_message(response.Data.chat_type, header, uid, chat_id, key, iv)
