@@ -2697,28 +2697,29 @@ Modified by - Aashish_Apis
                                 await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
                                 await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ P Emote Sent to Yourself!", uid, chat_id, key, iv)
 
-                        inPuTMsG_clean = inPuTMsG.strip()
-                        if inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean == '@st1':
-                            global br_auto_match_running, br_auto_match_task, br_match_count
-                            if inPuTMsG_clean.startswith('/1st'):
-                                parts = inPuTMsG_clean.split()
-                                target_uid = parts[1] if len(parts) > 1 else str(response.Data.uid)
-                                if br_auto_match_running:
-                                    await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ BR Auto Match is already running!", uid, chat_id, key, iv)
-                                else:
-                                    br_auto_match_running = True
-                                    br_match_count = 0
-                                    br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, region))
-                                    await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Solo BR Auto Match started for {target_uid}!\n🎯 Goal: 10 matches\n🔄 Status: Running...", uid, chat_id, key, iv)
-                            elif inPuTMsG_clean == '@st1':
-                                if br_auto_match_running:
-                                    br_auto_match_running = False
-                                    if br_auto_match_task:
-                                        br_auto_match_task.cancel()
-                                    await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Solo BR Auto Match stopped successfully!\n🎯 Total matches played: {br_match_count}", uid, chat_id, key, iv)
-                                    print("BR Auto Match stopped by command")
-                                else:
-                                    await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ No active BR Auto Match to stop!", uid, chat_id, key, iv)
+                            inPuTMsG_clean = inPuTMsG.strip()
+                            if inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean == '@st1':
+                                global br_auto_match_running, br_auto_match_task, br_match_count
+                                if inPuTMsG_clean.startswith('/1st'):
+                                    parts = inPuTMsG_clean.split()
+                                    target_uid = parts[1] if len(parts) > 1 else str(response.Data.uid)
+                                    if br_auto_match_running:
+                                        await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ BR Auto Match is already running!", uid, chat_id, key, iv)
+                                    else:
+                                        br_auto_match_running = True
+                                        br_match_count = 0
+                                        br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, region))
+                                        await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Solo BR Auto Match started for {target_uid}!\n🎯 Goal: 10 matches\n🔄 Status: Running...", uid, chat_id, key, iv)
+                                elif inPuTMsG_clean == '@st1':
+                                    if br_auto_match_running:
+                                        br_auto_match_running = False
+                                        if br_auto_match_task:
+                                            br_auto_match_task.cancel()
+                                        await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Solo BR Auto Match stopped successfully!\n🎯 Total matches played: {br_match_count}", uid, chat_id, key, iv)
+                                        print("BR Auto Match stopped by command")
+                                    else:
+                                        await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ No active BR Auto Match to stop!", uid, chat_id, key, iv)
+                                continue # Add continue to prevent other checks if this matched
 
                         elif inPuTMsG.strip().startswith('/allevo'):
                             global allevo_running, allevo_task
