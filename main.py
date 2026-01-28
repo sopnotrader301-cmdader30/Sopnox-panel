@@ -290,18 +290,17 @@ async def br_match_loop(target_uid, key, iv, region):
         if br_auto_match_running:
             print(f"🚀 [CRITICAL-START] Sending Match Start Sequence for {target_uid}")
             
-            # Sequence 1: Mode Validation / Heartbeat (0515)
-            # 1: Action (Start), 2: Mode Info
+            # Sequence 1: Standard Start Packets (0515, 0514)
             fields_basic = {1: 1, 2: {1: 1, 2: 1}} 
-            
-            # Sequence 2: The actual Match Start Trigger (0515 & 0514 are most common for BR)
-            # Many versions use 1: 2 as the 'Ready/Start' command
             fields_trigger = {1: 2, 2: {1: 1, 2: 1, 3: 0}}
             
-            # Sequence 3: Global Matchmaking Request (0518/0520)
+            # Sequence 2: Matchmaking / Squad Sync (0519, 0520, 0518)
+            fields_matchmaking = {1: 1, 2: {1: 1, 2: 1}}
             fields_global = {1: 1, 2: {1: 4, 2: 1}}
 
-            # We send multiple variations rapidly to hit the right one for the current server
+            # Sequence 3: Mode Confirmation (0516)
+            fields_confirm = {1: 1}
+
             sequences = [
                 ('0515', fields_basic),
                 ('0515', fields_trigger),
@@ -309,13 +308,18 @@ async def br_match_loop(target_uid, key, iv, region):
                 ('0514', fields_trigger),
                 ('0519', fields_trigger),
                 ('0520', fields_basic),
-                ('0518', fields_global)
+                ('0518', fields_global),
+                ('0516', fields_confirm),
+                ('0515', {1: 2}), # Direct start signal
+                ('0514', {1: 2})  # Direct start signal alternate
             ]
             
-            for p_type, fields in sequences:
-                packet = await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), p_type, key, iv)
-                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
-                await asyncio.sleep(0.05) # Very fast sequence
+            # Send everything twice to be sure
+            for _ in range(2):
+                for p_type, fields in sequences:
+                    packet = await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), p_type, key, iv)
+                    await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                    await asyncio.sleep(0.02) # Faster sequence
             
             print(f"✅ [SUCCESS] All match start sequences dispatched.")
             br_auto_match_running = False
