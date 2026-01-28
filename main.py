@@ -304,10 +304,29 @@ async def br_match_loop(target_uid, key, iv, region):
             await asyncio.sleep(2)
             
             # 3. Start Match (Standard match start packet)
-            # Field 1: 2 (Start), Field 2: {1: 4 (BR Classic)}
-            start_fields = {1: 2, 2: {1: 4}}
+            # Try a different common match start packet structure
+            start_fields = {
+                1: 2,  # Command: Start
+                2: {
+                    1: 4,  # Mode: Classic BR
+                    2: 1,  # Players: Solo
+                    3: 0   # Optional flags
+                }
+            }
             start_packet = await GeneRaTePk((await CrEaTe_ProTo(start_fields)).hex(), '0515', key, iv)
             await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
+            
+            # Alternative: Try sending a generic start command if the above doesn't work
+            # Some versions use a different packet type (0514/0519)
+            if region.lower() == "ind":
+                alt_packet_type = '0514'
+            elif region.lower() == "bd":
+                alt_packet_type = "0519"
+            else:
+                alt_packet_type = "0515"
+            
+            alt_start_packet = await GeneRaTePk((await CrEaTe_ProTo(start_fields)).hex(), alt_packet_type, key, iv)
+            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', alt_start_packet)
             
             print(f"✅ Match #{br_match_count} started. Waiting for completion...")
             
