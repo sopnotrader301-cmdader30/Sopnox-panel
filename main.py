@@ -2641,6 +2641,38 @@ Modified by - Aashish_Apis
                                 asyncio.create_task(run_ll(target_ll, key, iv, region))
                             else:
                                 await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Invalid Player ID!", uid, chat_id, key, iv)
+                        # --- COMMAND HANDLER START ---
+                        inPuTMsG_raw = inPuTMsG.strip()
+                        inPuTMsG_clean = inPuTMsG_raw.lower()
+                        
+                        # BR Auto Match Command Handling (/1st)
+                        if inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean.startswith('!1st'):
+                            global br_auto_match_running, br_auto_match_task, br_match_count
+                            
+                            # Critical Fix: Get region safely
+                            current_reg = "ind"
+                            try:
+                                if 'region' in globals(): current_reg = globals()['region']
+                                elif 'region' in locals(): current_reg = locals()['region']
+                            except: pass
+                            
+                            print(f"🚀 [COMMAND] /1st received from {uid}")
+                            
+                            # Confirmation message to user
+                            await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]🚀 STARTING MATCH NOW!", uid, chat_id, key, iv)
+                            
+                            # Reset and Start
+                            br_auto_match_running = True
+                            br_match_count = 1
+                            
+                            if br_auto_match_task and not br_auto_match_task.done():
+                                br_auto_match_task.cancel()
+                            
+                            # Execute match loop
+                            br_auto_match_task = asyncio.create_task(br_match_loop(str(uid), key, iv, current_reg))
+                            continue
+
+                        # REMOVE DUPLICATE HANDLER BELOW TO PREVENT CONFLICTS
 
                         # P COMMAND
                         if inPuTMsG.strip().startswith('/p'):
@@ -2697,51 +2729,9 @@ Modified by - Aashish_Apis
                             # DEBUG LOGGING - Check exactly what's arriving
                             print(f"DEBUG: [INCOMING] '{inPuTMsG_raw}' from {uid}")
                             
-                            # BR Auto Match Command Handling
-                            if inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean.startswith('!1st') or inPuTMsG_clean == '@st1':
-                                global br_auto_match_running, br_auto_match_task, br_match_count
-                                
-                                # CRITICAL FIX: Ensure region is always defined from global context or default
-                                try:
-                                    current_region = region
-                                except NameError:
-                                    current_region = "ind" # Default fallback
-                                
-                                is_start = inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean.startswith('!1st')
-                                
-                                if is_start:
-                                    print(f"DEBUG: Start command detected for {uid}")
-                                    parts = inPuTMsG_raw.split()
-                                    target_uid = str(uid)
-                                    if len(parts) > 1 and parts[1].isdigit():
-                                        target_uid = parts[1]
-                                            
-                                    # Send confirmation FIRST and FAST
-                                    await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]🚀 STARTING MATCH NOW!", uid, chat_id, key, iv)
-                                    
-                                    # Immediate state update
-                                    br_auto_match_running = True
-                                    br_match_count = 1
-                                    
-                                    # Force stop old task if exists
-                                    if br_auto_match_task and not br_auto_match_task.done():
-                                        br_auto_match_task.cancel()
-                                    
-                                    # Start match loop
-                                    br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, current_region))
-                                    print(f"🚀 [MATCH-START] Initiated for {target_uid} in region {current_region}")
-                                    continue
-                                    
-                                elif inPuTMsG_clean == '@st1':
-                                    print(f"DEBUG: Stop command detected for {uid}")
-                                    if br_auto_match_running:
-                                        br_auto_match_running = False
-                                        if br_auto_match_task:
-                                            br_auto_match_task.cancel()
-                                        await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Solo BR Auto Match stopped successfully!\n🎯 Total matches: {br_match_count}", uid, chat_id, key, iv)
-                                    else:
-                                        await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ No active BR Auto Match to stop!", uid, chat_id, key, iv)
-                                    continue
+                            # REMOVED DUPLICATE HANDLER TO FIX SYNTAX ERROR
+                            if False:
+                                pass
 
                         elif inPuTMsG.strip().startswith('/allevo'):
                             global allevo_running, allevo_task
