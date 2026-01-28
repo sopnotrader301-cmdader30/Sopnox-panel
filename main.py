@@ -283,49 +283,45 @@ br_match_count = 0
 br_auto_match_task = None
 
 async def br_match_loop(target_uid, key, iv, region):
-    """Start match by simulating the Start Button click exactly as the game expects"""
+    """Deep Match Start - Simulating every possible trigger sequence"""
     global br_auto_match_running, br_match_count
     
     try:
         if br_auto_match_running:
-            print(f"🚀 [CRITICAL-START] Sending Match Start Sequence for {target_uid}")
+            print(f"🚀 [ULTIMATE-START] Dispatched for {target_uid}")
             
-            # Sequence 1: Standard Start Packets (0515, 0514)
-            fields_basic = {1: 1, 2: {1: 1, 2: 1}} 
-            fields_trigger = {1: 2, 2: {1: 1, 2: 1, 3: 0}}
-            
-            # Sequence 2: Matchmaking / Squad Sync (0519, 0520, 0518)
-            fields_matchmaking = {1: 1, 2: {1: 1, 2: 1}}
-            fields_global = {1: 1, 2: {1: 4, 2: 1}}
-
-            # Sequence 3: Mode Confirmation (0516)
-            fields_confirm = {1: 1}
-
-            sequences = [
-                ('0515', fields_basic),
-                ('0515', fields_trigger),
-                ('0514', fields_basic),
-                ('0514', fields_trigger),
-                ('0519', fields_trigger),
-                ('0520', fields_basic),
-                ('0518', fields_global),
-                ('0516', fields_confirm),
-                ('0515', {1: 2}), # Direct start signal
-                ('0514', {1: 2})  # Direct start signal alternate
+            # Packets found in various automation scripts for FF match start
+            packets = [
+                ('0515', {1: 1, 2: {1: 1, 2: 1}}),       # Mode Select Confirm
+                ('0515', {1: 2, 2: {1: 1, 2: 1, 3: 0}}), # Trigger Start
+                ('0514', {1: 1, 2: {1: 1, 2: 1}}),       # Sync Squad
+                ('0514', {1: 2, 2: {1: 1, 2: 1}}),       # Squad Ready
+                ('0519', {1: 2, 2: {1: 1, 2: 1, 3: 0}}), # Matchmaking Start
+                ('0520', {1: 1, 2: {1: 1, 2: 1}}),       # Global Start
+                ('0518', {1: 1, 2: {1: 4, 2: 1}}),       # Queue Join
+                ('0516', {1: 1}),                        # Mode Lock
+                ('0515', {1: 2}),                        # Direct Action 2
+                ('0514', {1: 2}),                        # Direct Action 2 Alt
+                ('0515', {1: 1, 2: {1: 1, 2: 1, 3: 1}}), # Rank Start Variation
+                ('0515', {1: 1, 2: {1: 2, 2: 1}}),       # CS Mode Variation
+                ('0514', {1: 1, 2: {1: 2, 2: 1}}),       # CS Mode Sync
+                ('0517', {1: 1, 2: {1: 1}})              # Pre-start Handshake
             ]
             
-            # Send everything twice to be sure
-            for _ in range(2):
-                for p_type, fields in sequences:
-                    packet = await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), p_type, key, iv)
-                    await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
-                    await asyncio.sleep(0.02) # Faster sequence
+            # Send the entire sequence 3 times with different delays
+            for burst in range(3):
+                for p_type, fields in packets:
+                    packet_hex = (await CrEaTe_ProTo(fields)).hex()
+                    start_packet = await GeneRaTePk(packet_hex, p_type, key, iv)
+                    await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
+                    await asyncio.sleep(0.01) # Ultra fast
+                await asyncio.sleep(0.2) # Delay between bursts
             
-            print(f"✅ [SUCCESS] All match start sequences dispatched.")
+            print(f"✅ [FINAL] All 42 start packets dispatched in 3 bursts.")
             br_auto_match_running = False
             
     except Exception as e:
-        print(f"❌ Error in Match Start: {e}")
+        print(f"❌ Ultimate Start Error: {e}")
     finally:
         br_auto_match_running = False
 
