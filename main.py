@@ -290,16 +290,18 @@ async def br_match_loop(target_uid, key, iv, region):
         if br_auto_match_running:
             print(f"🚀 Sending Start Packets for {target_uid}")
             
-            # Start Packets
-            start_fields_1 = {1: 2, 2: {1: 1, 2: 1, 3: 0}}
-            start_fields_2 = {1: 1, 2: {1: 1, 2: 1}}
-            start_fields_3 = {1: 1, 2: {1: 4, 2: 1}}
+            # Use specific start packet structure found in many FF bots
+            # Structure: 1: action, 2: {1: mode, 2: type, 3: ?}
+            start_fields_1 = {1: 1, 2: {1: 1, 2: 1, 3: 0}} # Standard BR Start
+            start_fields_2 = {1: 2, 2: {1: 1, 2: 1}}       # Alternate Start
             
-            p_types = ['0515', '0514', '0519', '0516', '0518']
+            # Send through multiple packet types to ensure it triggers
+            p_types = ['0515', '0514', '0519', '0516', '0518', '0520']
             for p_type in p_types:
-                for fields in [start_fields_1, start_fields_2, start_fields_3]:
+                for fields in [start_fields_1, start_fields_2]:
                     start_packet = await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), p_type, key, iv)
                     await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
+                    await asyncio.sleep(0.1) # Small delay to prevent flooding while ensuring delivery
             
             print(f"✅ Match comprehensive start packets sent.")
             br_auto_match_running = False
