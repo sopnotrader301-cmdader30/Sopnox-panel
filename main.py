@@ -296,15 +296,16 @@ async def br_match_loop(target_uid, key, iv, region):
             await asyncio.sleep(2)
             
             # 2. Select Solo BR Mode (Standard packet for mode selection)
-            # Field 1: 1 (Mode Selection), Field 2: {1: 1 (BR), 2: 1 (Solo)}
-            mode_fields = {1: 1, 2: {1: 1, 2: 1}}
+            # Field 1: 1 (Mode Selection), Field 2: {1: 4 (BR Classic), 2: 1 (Solo)}
+            # Note: Field 1 value 4 is often used for Classic BR to distinguish from Ranked
+            mode_fields = {1: 1, 2: {1: 4, 2: 1}}
             mode_packet = await GeneRaTePk((await CrEaTe_ProTo(mode_fields)).hex(), '0515', key, iv)
             await SEndPacKeT(whisper_writer, online_writer, 'OnLine', mode_packet)
             await asyncio.sleep(2)
             
             # 3. Start Match (Standard match start packet)
-            # Field 1: 1 (Start), Field 2: {1: 1 (BR)}
-            start_fields = {1: 2, 2: {1: 1}}
+            # Field 1: 2 (Start), Field 2: {1: 4 (BR Classic)}
+            start_fields = {1: 2, 2: {1: 4}}
             start_packet = await GeneRaTePk((await CrEaTe_ProTo(start_fields)).hex(), '0515', key, iv)
             await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
             
