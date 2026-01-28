@@ -340,19 +340,13 @@ async def br_match_loop(target_uid, key, iv, region):
                 for fields in [start_fields_1, start_fields_2, start_fields_3]:
                     start_packet = await GeneRaTePk((await CrEaTe_ProTo(fields)).hex(), p_type, key, iv)
                     await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
-                    await asyncio.sleep(0.1)
+                    # No sleep here for instant start
             
             print(f"✅ Match #{br_match_count} comprehensive start packets sent.")
             
-            # Simulate match time or wait for status change
-            # Wait for 5 minutes (300 seconds) after match start packets are sent
-            await asyncio.sleep(300) 
-            
-            if br_match_count >= 10:
-                print("🎯 10 matches completed. Stopping auto BR.")
-                break
-                
-            await asyncio.sleep(5)
+            # Match started, stopping the loop to let user control next steps
+            br_auto_match_running = False
+            break 
             
     except Exception as e:
         print(f"❌ Error in BR Auto Match: {e}")
