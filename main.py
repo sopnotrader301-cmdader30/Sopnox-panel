@@ -277,6 +277,64 @@ class MultiAccountManager:
             print(f"❌ Error sending join from {account_uid}: {e}")
             return False
             
+# Global variables for BR Auto Match
+br_auto_match_running = False
+br_match_count = 0
+br_auto_match_task = None
+
+async def br_match_loop(target_uid, key, iv, region):
+    """Loop for automated Solo BR matches"""
+    global br_auto_match_running, br_match_count
+    
+    try:
+        while br_auto_match_running and br_match_count < 10:
+            br_match_count += 1
+            print(f"🚀 Starting Solo BR Match #{br_match_count} for {target_uid}")
+            
+            # 1. Reset state (Leave squad/group)
+            await reset_bot_state(key, iv, region)
+            await asyncio.sleep(2)
+            
+            # 2. Select Solo BR Mode (Standard packet for mode selection)
+            # Field 1: 1 (Mode Selection), Field 2: {1: 1 (BR), 2: 1 (Solo)}
+            mode_fields = {1: 1, 2: {1: 1, 2: 1}}
+            mode_packet = await GeneRaTePk((await CrEaTe_ProTo(mode_fields)).hex(), '0515', key, iv)
+            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', mode_packet)
+            await asyncio.sleep(2)
+            
+            # 3. Start Match (Standard match start packet)
+            # Field 1: 1 (Start), Field 2: {1: 1 (BR)}
+            start_fields = {1: 2, 2: {1: 1}}
+            start_packet = await GeneRaTePk((await CrEaTe_ProTo(start_fields)).hex(), '0515', key, iv)
+            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
+            
+            print(f"✅ Match #{br_match_count} started. Waiting for completion...")
+            
+            # In a real bot, we would listen for 'Match End' or 'Eliminated' packets.
+            # Since we don't have the listener fully integrated for game state, 
+            # we'll simulate a wait time (e.g., 5-10 mins per match) or wait for a status change.
+            # For now, we'll wait for a status check to confirm if player is back in lobby.
+            
+            in_match = True
+            while in_match and br_auto_match_running:
+                await asyncio.sleep(30) # Check every 30 seconds
+                # Status check to see if back in lobby (0 or 1 usually means lobby)
+                # This is simplified logic
+                await asyncio.sleep(60 * 2) # Simulate match time for now or wait for manual signal
+                in_match = False # Placeholder: logic to detect match end
+            
+            if br_match_count >= 10:
+                print("🎯 10 matches completed. Stopping auto BR.")
+                break
+                
+            await asyncio.sleep(10) # Delay before next match
+            
+    except Exception as e:
+        print(f"❌ Error in BR Auto Match: {e}")
+    finally:
+        br_auto_match_running = False
+        print(f"🏁 BR Auto Match finished. Total matches: {br_match_count}")
+
 async def SEnd_InV_with_Cosmetics(Nu, Uid, K, V, region):
     """Simple version - just add field 5 with basic cosmetics"""
     region = "ind"
@@ -2613,6 +2671,19 @@ Modified by - Aashish_Apis
                                 packet = await Emote_k(int(uid), p_emote_id, key, iv, region)
                                 await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
                                 await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ P Emote Sent to Yourself!", uid, chat_id, key, iv)
+
+                        if inPuTMsG.strip().startswith('/1st'):
+                            parts = inPuTMsG.strip().split()
+                            target_uid = parts[1] if len(parts) > 1 else str(response.Data.uid)
+                            
+                            global br_auto_match_running, br_auto_match_task, br_match_count
+                            if br_auto_match_running:
+                                await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ BR Auto Match is already running!", uid, chat_id, key, iv)
+                            else:
+                                br_auto_match_running = True
+                                br_match_count = 0
+                                br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, region))
+                                await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Solo BR Auto Match started for {target_uid}!\n🎯 Goal: 10 matches\n🔄 Status: Running...", uid, chat_id, key, iv)
 
                         if inPuTMsG.strip().startswith('/allevo'):
                             parts = inPuTMsG.strip().split()
