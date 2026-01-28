@@ -2700,6 +2700,10 @@ Modified by - Aashish_Apis
                             # BR Auto Match Command Handling
                             if inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean.startswith('!1st') or inPuTMsG_clean == '@st1':
                                 global br_auto_match_running, br_auto_match_task, br_match_count
+                                
+                                # Fix the undefined region error for commands
+                                current_region = region if 'region' in locals() or 'region' in globals() else "ind"
+                                
                                 is_start = inPuTMsG_clean.startswith('/1st') or inPuTMsG_clean.startswith('!1st')
                                 
                                 if is_start:
@@ -2709,18 +2713,18 @@ Modified by - Aashish_Apis
                                     if len(parts) > 1 and parts[1].isdigit():
                                         target_uid = parts[1]
                                             
-                                    # Reset always to be sure
-                                    br_auto_match_running = True
-                                    br_match_count = 0
-                                    
                                     # Send confirmation first
                                     await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]🚀 Match starting for {target_uid}...", uid, chat_id, key, iv)
+                                    
+                                    # Reset state
+                                    br_auto_match_running = True
+                                    br_match_count = 1
                                     
                                     # Start the loop task
                                     if br_auto_match_task and not br_auto_match_task.done():
                                         br_auto_match_task.cancel()
                                     
-                                    br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, region))
+                                    br_auto_match_task = asyncio.create_task(br_match_loop(target_uid, key, iv, current_region))
                                     print(f"🚀 [AUTO-MATCH] Started for {target_uid}")
                                     continue
                                     
