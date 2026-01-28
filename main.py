@@ -2549,6 +2549,29 @@ Modified by - Aashish_Apis
                             await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
                             await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ L Emote Sent to {target_l}!", uid, chat_id, key, iv)
 
+                        # LL COMMAND (Delayed Spam)
+                        if inPuTMsG.strip().startswith('/ll'):
+                            parts = inPuTMsG.strip().split()
+                            target_ll = parts[1] if len(parts) > 1 else uid
+                            if target_ll.isdigit():
+                                await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Starting LL Emote Cycle for {target_ll} (10 times, 5s delay)...", uid, chat_id, key, iv)
+                                
+                                async def run_ll(t_uid, k, v, reg):
+                                    try:
+                                        l_emote_id = 909000045
+                                        for i in range(10):
+                                            packet = await Emote_k(int(t_uid), l_emote_id, k, v, reg)
+                                            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                                            print(f"✅ Sent LL Emote {i+1}/10 to {t_uid}")
+                                            if i < 9:
+                                                await asyncio.sleep(5)
+                                    except Exception as e:
+                                        print(f"Error in ll: {e}")
+
+                                asyncio.create_task(run_ll(target_ll, key, iv, region))
+                            else:
+                                await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Invalid Player ID!", uid, chat_id, key, iv)
+
                         # P COMMAND
                         if inPuTMsG.strip().startswith('/p'):
                             parts = inPuTMsG.strip().split()
