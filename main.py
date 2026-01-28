@@ -2516,43 +2516,43 @@ Modified by - Aashish_Apis
                                 await safe_send_message(response.Data.chat_type, error_msg, uid, chat_id, key, iv)
 
                         # REAR COMMAND
-                                        if inPuTMsG.strip().startswith('/rear'):
-                                            parts = inPuTMsG.strip().split()
-                                            if len(parts) < 2:
-                                                await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Usage: /rear (uid)", uid, chat_id, key, iv)
-                                            else:
-                                                target_uid = parts[1]
-                                                if target_uid.isdigit():
-                                                    await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Starting Rear Emote Cycle for {target_uid} (5 emotes, 9s delay)...", uid, chat_id, key, iv)
-                                                    
-                                                    async def run_rear(t_uid, k, v, reg):
-                                                        try:
-                                                            for i, emote_id in enumerate(REAR_EMOTES):
-                                                                packet = await Emote_k(int(t_uid), int(emote_id), k, v, reg)
-                                                                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
-                                                                print(f"✅ Sent Rear Emote {i+1}/5 to {t_uid}")
-                                                                if i < len(REAR_EMOTES) - 1:
-                                                                    await asyncio.sleep(9)
-                                                        except Exception as e:
-                                                            print(f"Error in rear: {e}")
+                        if inPuTMsG.strip().startswith('/rear'):
+                            parts = inPuTMsG.strip().split()
+                            if len(parts) < 2:
+                                await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Usage: /rear (uid)", uid, chat_id, key, iv)
+                            else:
+                                target_uid = parts[1]
+                                if target_uid.isdigit():
+                                    await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Starting Rear Emote Cycle for {target_uid} (5 emotes, 9s delay)...", uid, chat_id, key, iv)
+                                    
+                                    async def run_rear(t_uid, k, v, reg):
+                                        try:
+                                            for i, emote_id in enumerate(REAR_EMOTES):
+                                                packet = await Emote_k(int(t_uid), int(emote_id), k, v, reg)
+                                                await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                                                print(f"✅ Sent Rear Emote {i+1}/5 to {t_uid}")
+                                                if i < len(REAR_EMOTES) - 1:
+                                                    await asyncio.sleep(9)
+                                        except Exception as e:
+                                            print(f"Error in rear: {e}")
 
-                                                    asyncio.create_task(run_rear(target_uid, key, iv, region))
-                                                else:
-                                                    await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Invalid Player ID!", uid, chat_id, key, iv)
+                                    asyncio.create_task(run_rear(target_uid, key, iv, region))
+                                else:
+                                    await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ Invalid Player ID!", uid, chat_id, key, iv)
 
-                                        # L COMMAND
-                                        if inPuTMsG.strip() == '/l':
-                                            l_emote_id = 909000045
-                                            packet = await Emote_k(int(uid), l_emote_id, key, iv, region)
-                                            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
-                                            await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ L Emote Sent!", uid, chat_id, key, iv)
+                        # L COMMAND
+                        if inPuTMsG.strip() == '/l':
+                            l_emote_id = 909000045
+                            packet = await Emote_k(int(uid), l_emote_id, key, iv, region)
+                            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                            await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ L Emote Sent!", uid, chat_id, key, iv)
 
-                                        # P COMMAND (Simple P)
-                                        if inPuTMsG.strip() == '/p':
-                                            p_emote_id = 909000010
-                                            packet = await Emote_k(int(uid), p_emote_id, key, iv, region)
-                                            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
-                                            await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ P Emote Sent!", uid, chat_id, key, iv)
+                        # P COMMAND (Simple P)
+                        if inPuTMsG.strip() == '/p':
+                            p_emote_id = 909000010
+                            packet = await Emote_k(int(uid), p_emote_id, key, iv, region)
+                            await SEndPacKeT(whisper_writer, online_writer, 'OnLine', packet)
+                            await safe_send_message(response.Data.chat_type, "[B][C][00FF00]✅ P Emote Sent!", uid, chat_id, key, iv)
 
                         if inPuTMsG.strip().startswith('/allevo'):
                             parts = inPuTMsG.strip().split()
@@ -2566,7 +2566,7 @@ Modified by - Aashish_Apis
                                         await safe_send_message(response.Data.chat_type, "[B][C][FF0000]❌ An allevo cycle is already running!", uid, chat_id, key, iv)
                                     else:
                                         allevo_running = True
-                                        await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Starting Evo Emote Cycle for {target_uid} (15 emotes, 8s delay)...", uid, chat_id, key, iv)
+                                        await safe_send_message(response.Data.chat_type, f"[B][C][00FF00]✅ Starting Evo Emote Cycle for {target_uid} (21 emotes, 8s delay)...", uid, chat_id, key, iv)
                                         
                                         async def run_allevo(t_uid, k, v, reg, c_type, s_uid, c_id):
                                             global allevo_running
