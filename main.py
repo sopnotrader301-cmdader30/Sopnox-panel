@@ -193,15 +193,22 @@ class MultiAccountManager:
         self.accounts_file = "accounts.json"
         self.accounts_data = self.load_accounts()
     
-    def load_accounts(self):
+    async def load_accounts(self):
         """Load multiple accounts from JSON file"""
         try:
+            if not os.path.exists(self.accounts_file):
+                print(f"❌ Accounts file {self.accounts_file} not found!")
+                return {}
             with open(self.accounts_file, "r", encoding="utf-8") as f:
-                accounts = json.load(f)
-
+                content = f.read().strip()
+                if not content:
+                    return {}
+                accounts = json.loads(content)
+                if isinstance(accounts, list):
+                    return {}
                 return accounts
-        except FileNotFoundError:
-            print(f"❌ Accounts file {self.accounts_file} not found!")
+        except json.JSONDecodeError:
+            print(f"❌ Error decoding accounts.json - invalid JSON format")
             return {}
         except Exception as e:
             print(f"❌ Error loading accounts: {e}")
@@ -1200,7 +1207,7 @@ def newinfo(uid):
         
         
 
-	
+        
 #ADDING-100-LIKES-IN-24H
 def send_likes(uid):
     try:
@@ -1367,7 +1374,7 @@ async def GeNeRaTeAccEss(uid , password):
         "client_secret": "2ee44819e9b4598845141067b281621874d0d5d7af9d8f7e00c1e54715b7d1e3",
         "client_id": "100067"}
     async with aiohttp.ClientSession() as session:
-        async with session.post(url, headers=Hr, data=data) as response:
+        async with session.post(url, headers=headers, data=data) as response:
             if response.status != 200: return "Failed to get access token"
             data = await response.json()
             open_id = data.get("open_id")
@@ -3026,8 +3033,8 @@ Modified by - Aashish_Apis
                             
             whisper_writer.close() ; await whisper_writer.wait_closed() ; whisper_writer = None
                     
-                    	
-                    	
+                        
+                        
         except Exception as e: print(f"ErroR {ip}:{port} - {e}") ; whisper_writer = None
         await asyncio.sleep(reconnect_delay)
 
@@ -3036,7 +3043,8 @@ Modified by - Aashish_Apis
 
 
 async def MaiiiinE():
-    Uid , Pw = '5CE2BCDFA27A363E248B30541DBF77D555D704E1B61CCF4296A158F98D231951'
+    Uid = "4447382870"
+    Pw = "5CE2BCDFA27A363E248B30541DBF77D555D704E1B61CCF4296A158F98D231951"
     
 
     open_id , access_token = await GeNeRaTeAccEss(Uid , Pw)
@@ -3137,7 +3145,13 @@ async def StarTinG():
             print("👋 Thanks for using AASHISH YT Bot!")
             break
         except asyncio.TimeoutError: print("Token ExpiRed ! , ResTartinG")
-        except Exception as e: print(f"ErroR TcP - {e} => ResTarTinG ...")
+        except Exception as e:
+            import traceback
+            print(f"ErroR TcP - {e}")
+            traceback.print_exc()
+            print("ResTarTinG ...")
+            await asyncio.sleep(5)
+            continue
 
 if __name__ == '__main__':
     asyncio.run(StarTinG())
