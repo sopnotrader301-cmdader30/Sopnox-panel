@@ -311,10 +311,13 @@ async def br_match_loop(target_uid, key, iv, region):
             # Send the entire sequence 3 times with different delays
             for burst in range(3):
                 for p_type, fields in packets:
-                    packet_hex = (await CrEaTe_ProTo(fields)).hex()
-                    start_packet = await GeneRaTePk(packet_hex, p_type, key, iv)
-                    await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
-                    await asyncio.sleep(0.01) # Ultra fast
+                    try:
+                        packet_hex = (await CrEaTe_ProTo(fields)).hex()
+                        start_packet = await GeneRaTePk(packet_hex, p_type, key, iv)
+                        await SEndPacKeT(whisper_writer, online_writer, 'OnLine', start_packet)
+                        await asyncio.sleep(0.01) # Ultra fast
+                    except Exception as pe:
+                        print(f"Packet error: {pe}")
                 await asyncio.sleep(0.2) # Delay between bursts
             
             print(f"✅ [FINAL] All 42 start packets dispatched in 3 bursts.")
